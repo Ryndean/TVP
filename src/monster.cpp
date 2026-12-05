@@ -398,13 +398,25 @@ void Monster::onCreatureMove(Creature* creature, const Tile* newTile, const Posi
 		addYieldToDo();
 
 		if (creature == attackedCreature) {
-			if (isExecuting && currentToDo < totalToDo && toDoEntries[currentToDo].type == TODO_ATTACK) {
+			// The target stepped out of reach while this monster waits for its next swing. As in 7.7 (and only
+			// while chasing into melee), it waits 200 ms and then chases and swings again, without a new AI
+			// turn: no extra spell, voice or target change roll
+			if (chaseMode && isExecuting && currentToDo < totalToDo && toDoEntries[currentToDo].type == TODO_ATTACK) {
 				const int64_t now = OTSYS_TIME();
-				if (now < earliestMeleeAttack && earliestMeleeAttack - now > 200) {
+				if (earliestMeleeAttack - now > 200) {
 					if (newPos.z != getPosition().z || !Position::areInRange<1, 1>(getPosition(), newPos)) {
 						clearToDo();
-						if (mType->info.targetDistance == 1) {
+
+						pathBlockCheck = true;
+						std::vector<Direction> dirs;
+						if (newPos.z == getPosition().z && getPathTo(newPos, dirs, 0, 1, true, true, 8)) {
+							addWaitToDo(200);
+							addWalkToDo(dirs, 3);
+							addAttackToDo();
 							addWaitToDo(100);
+						} else {
+							// no way to it: wait for the swing to be ready, then take a normal turn
+							addWaitToDo(static_cast<int32_t>(earliestMeleeAttack - now));
 						}
 						startToDo();
 					}
