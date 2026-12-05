@@ -1192,11 +1192,7 @@ void Monster::doAttacking()
 	const Position& myPos = getPosition();
 	const Position& targetPos = attackedCreature->getPosition();
 
-	int64_t nextAttackTime = OTSYS_TIME() + 200;
-	if (earliestMeleeAttack >= nextAttackTime) {
-		nextAttackTime = earliestMeleeAttack;
-	}
-	earliestMeleeAttack = nextAttackTime;
+	delayAttack(200);
 
 	for (spellBlock_t& spellBlock : mType->info.attackSpells) {
 		if (!spellBlock.isMelee) {
@@ -1212,11 +1208,7 @@ void Monster::doAttacking()
 
 			addSkillPoint();
 
-			nextAttackTime = OTSYS_TIME() + 2000;
-			if (earliestMeleeAttack >= nextAttackTime) {
-				nextAttackTime = earliestMeleeAttack;
-			}
-			earliestMeleeAttack = nextAttackTime;
+			delayAttack(2000);
 		}
 
 		break;

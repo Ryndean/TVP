@@ -130,6 +130,9 @@ public:
 
 	bool isPathBlockingChecking() const { return pathBlockCheck; }
 
+	// the next melee swing comes no sooner than ms from now
+	void delayAttack(int32_t ms) { earliestMeleeAttack = std::max<int64_t>(earliestMeleeAttack, OTSYS_TIME() + ms); }
+
 	bool isOpponent(const Creature* creature) const;
 	bool isCreatureAvoidable(const Creature* creature) const;
 

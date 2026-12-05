@@ -127,6 +127,10 @@ void Creature::onAttacking()
 			}
 		} else if (Monster* monster = getMonster()) {
 			if (monster->mType->info.targetDistance == 1) {
+				// As in 7.7, every swing holds the next one back at least 200 ms, even one that can't reach.
+				// Without it, a monster whose steps keep failing takes a new turn (and rolls its spells and
+				// voices again) every 100 ms
+				monster->delayAttack(200);
 				return;
 			}
 		}
