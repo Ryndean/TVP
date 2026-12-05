@@ -1149,10 +1149,9 @@ void ProtocolGame::parseThrow(NetworkMessage& msg)
 			}
 		}
 
-		if (spriteId != 99) {
-			player->addWaitToDo(100);
-		}
-
+		// No wait before a move, as in 7.7 (only using and turning things wait 100 ms there). The wait also
+		// held the move until the current step ended, and any walk step that came in meanwhile cleared it,
+		// so items dragged while walking with the keys often never moved
 		player->addActionToDo(
 		    std::bind(&Game::playerMoveThing, &g_game, player->getID(), fromPos, spriteId, fromStackpos, toPos, count));
 		player->startToDo();
