@@ -847,23 +847,19 @@ void Monster::onIdleStimulus()
 		if (!isSummon()) {
 			int32_t Goodness = INT32_MIN;
 			int32_t TieBreaker = 0;
-			int32_t Strategy = 0;
+
+			// As in 7.7: take the first of nearest, weakest and most damage whose chance the roll falls in,
+			// otherwise random
+			const int32_t strategyChances[] = {mType->info.strategyNearestEnemy, mType->info.strategyWeakestEnemy,
+			                                   mType->info.strategyMostDamageEnemy};
+			int32_t Strategy = 3;
 			int32_t r = random(0, 99);
-
-			if (r < mType->info.strategyNearestEnemy) {
-				Strategy = 0;
-			} else {
-				r -= mType->info.strategyNearestEnemy;
-			}
-
-			if (r < mType->info.strategyWeakestEnemy) {
-				Strategy = 1;
-			} else {
-				r -= mType->info.strategyWeakestEnemy;
-			}
-
-			if (r < mType->info.strategyMostDamageEnemy) {
-				Strategy = 2;
+			for (int32_t i = 0; i < 3; ++i) {
+				if (r < strategyChances[i]) {
+					Strategy = i;
+					break;
+				}
+				r -= strategyChances[i];
 			}
 
 			SpectatorVec spectators;
