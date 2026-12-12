@@ -827,6 +827,14 @@ void ProtocolGame::checkCreatureAsKnown(uint32_t id, bool& known, uint32_t& remo
 	if (knownCreatureSet.size() > 150) {
 		// Look for a creature to remove
 		for (auto it = knownCreatureSet.begin(), end = knownCreatureSet.end(); it != end; ++it) {
+			// Never evict the creature being added. It can stand on a tile that is sent but that
+			// canSee() counts as out of view (diagonal steps, floor changes). The 7.72 client would
+			// not find it, overwrite its last known-creature slot instead and lose a creature this
+			// set still holds; that creature's next 0x62 then misparses ("field with type 0").
+			if (*it == id) {
+				continue;
+			}
+
 			Creature* creature = g_game.getCreatureByID(*it);
 			if (!canSee(creature)) {
 				removedKnown = *it;
@@ -1929,9 +1937,10 @@ void ProtocolGame::sendUpdateTileCreature(const Position& pos, uint32_t stackpos
 	msg.addByte(stackpos);
 
 	bool known;
-	uint32_t removedKnown;
+	uint32_t removedKnown = 0;
 	checkCreatureAsKnown(creature->getID(), known, removedKnown);
-	AddCreature(msg, creature, false, removedKnown);
+	// Always sent as new (0x61) so the name is included. An already known creature replaces itself.
+	AddCreature(msg, creature, false, known ? creature->getID() : removedKnown);
 
 	writeToOutputBuffer(msg);
 }
