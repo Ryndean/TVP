@@ -94,6 +94,10 @@ killsMonthBanishment = 20
 whiteSkullTime = 15 * 60
 experienceByKillingPlayers = false
 pvpExpFormula = 10
+-- pvp-enforced worlds only:
+-- classicPvpEnforcedExhaust: true = attack spells and runes exhaust for 1 second instead of 2, as in real 7.7
+-- (also against monsters)
+classicPvpEnforcedExhaust = false
 deathLosePercent = 10
 allowUnfairFightDeathReduction = false
 useClassicCombatFormulas = true

@@ -646,6 +646,9 @@ void Spell::postCastSpell(Player* player, bool finishedCast /*= true*/, bool pay
 			int32_t delay = getCooldown();
 			if (!aggressive) {
 				delay = 1000;
+			} else if (g_game.getWorldType() == WORLD_TYPE_PVP_ENFORCED &&
+			           g_config.getBoolean(ConfigManager::CLASSIC_PVPE_EXHAUST)) {
+				delay = std::min<int32_t>(delay, 1000);
 			}
 
 			if (player->earliestSpellTime < OTSYS_TIME() + delay) {
