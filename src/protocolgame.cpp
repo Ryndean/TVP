@@ -1512,14 +1512,21 @@ void ProtocolGame::sendRuleViolationsChannel(uint16_t channelId)
 	std::sort(reports.begin(), reports.end(),
 	          [](const RuleViolation& a, const RuleViolation& b) { return a.timestamp < b.timestamp; });
 
+	const time_t now = std::time(nullptr);
 	for (const RuleViolation& rvr : reports) {
+		// Reports a gamemaster already took are not waiting any more (they were removed from every list)
+		if (!rvr.pending) {
+			continue;
+		}
+
 		Player* reporter = g_game.getPlayerByID(rvr.reporterId);
 		if (reporter) {
 			msg.addByte(0xAA);
 			msg.add<uint32_t>(0);
 			msg.addString(reporter->getName());
 			msg.addByte(TALKTYPE_RVR_CHANNEL);
-			msg.add<uint32_t>(rvr.timestamp);
+			// As in 7.7: how many seconds ago the report was made (the client shows that time)
+			msg.add<uint32_t>(static_cast<uint32_t>(now > rvr.timestamp ? now - rvr.timestamp : 0));
 			msg.addString(rvr.text);
 		}
 	}
@@ -1751,7 +1758,8 @@ void ProtocolGame::sendToChannel(uint32_t statementId, const Creature* creature,
 
 	msg.addByte(type);
 	if (channelId == CHANNEL_RULE_REP) {
-		msg.add<uint32_t>(std::time(nullptr));
+		// As in 7.7: the report's age in seconds, 0 for a report made just now
+		msg.add<uint32_t>(0);
 	} else {
 		msg.add<uint16_t>(channelId);
 	}
