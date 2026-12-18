@@ -578,7 +578,8 @@ void Combat::combatTileEffects(const SpectatorVec& spectators, Creature* caster,
 					}
 				} else if (itemId == ITEM_FIREFIELD_PVP_FULL || itemId == ITEM_POISONFIELD_PVP ||
 				           itemId == ITEM_ENERGYFIELD_PVP) {
-					casterPlayer->addInFightTicks();
+					// 7.7: casting a damage field also locks the caster out of protection zones, hit or not
+					casterPlayer->addInFightTicks(true);
 				}
 			}
 		}
