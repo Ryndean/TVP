@@ -831,8 +831,7 @@ void Player::sendPing()
 			return;
 		}
 
-		isLoggingOut = true;
-		g_game.executeRemoveCreature(this);
+		queueRemoval(false);
 	}
 }
 
@@ -2964,6 +2963,15 @@ bool Player::setAttackedCreature(Creature* creature)
 	}
 
 	return true;
+}
+
+// Removal is carried out up to a second later (Game::processRemovedCreatures); a fight block that arrives in between
+// cancels it, so a hit landing in that second keeps the player in the game
+void Player::queueRemoval(bool forced)
+{
+	isLoggingOut = true;
+	cancelRemovalOnFight = !forced && !hasCondition(CONDITION_INFIGHT);
+	g_game.executeRemoveCreature(this);
 }
 
 void Player::doAttacking()

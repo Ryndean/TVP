@@ -385,6 +385,7 @@ public:
 	                     bool meleeHit = false, bool halveDamage = false) override;
 	BlockType_t absorbDamage(CombatType_t combatType, int32_t& damage, bool field, bool ignoreResistances) override;
 	void doAttacking() override;
+	void queueRemoval(bool forced);
 
 	uint16_t getSpecialSkill(uint8_t skill) const { return std::max<int32_t>(0, varSpecialSkills[skill]); }
 	uint16_t getSkillLevel(uint8_t skill) const { return std::max<int32_t>(0, skills[skill].level + varSkills[skill]); }
@@ -993,6 +994,7 @@ private:
 	std::string LastIPAddress;
 
 	bool isLoggingOut = false;
+	bool cancelRemovalOnFight = false;
 	bool chaseMode = false;
 	bool secureMode = false;
 	bool ghostMode = false;

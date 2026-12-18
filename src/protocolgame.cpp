@@ -350,8 +350,7 @@ void ProtocolGame::logout(bool forced)
 			}
 		}
 
-		player->isLoggingOut = true;
-		g_game.executeRemoveCreature(player);
+		player->queueRemoval(forced);
 	} else {
 		disconnect();
 	}

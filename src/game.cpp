@@ -4681,8 +4681,18 @@ void Game::processRemovedCreatures()
 			continue;
 		}
 
+		Player* player = creature->getPlayer();
+		if (player && player->cancelRemovalOnFight && player->hasCondition(CONDITION_INFIGHT)) {
+			// attacked, or attacking, after the logout or lost connection was accepted: stay in the game
+			player->cancelRemovalOnFight = false;
+			player->isLoggingOut = false;
+			player->sendCancelMessage(RETURNVALUE_YOUMAYNOTLOGOUTDURINGAFIGHT);
+			player->decrementReferenceCounter();
+			continue;
+		}
+
 		addMagicEffect(creature->getPosition(), CONST_ME_POFF);
-		if (Player* player = creature->getPlayer()) {
+		if (player) {
 			player->disconnect();
 		}
 		removeCreature(creature);
