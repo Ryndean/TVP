@@ -736,7 +736,9 @@ void ProtocolGame::GetTileDescription(const Tile* tile, NetworkMessage& msg)
 	}
 
 	const CreatureVector* creatures = tile->getCreatures();
-	if (creatures) {
+	// count < 10: when the ground and top items already filled the client's 10-object limit, the loop below
+	// would start at 10 and "++count == 10" would never match, sending every creature past the limit
+	if (creatures && count < 10) {
 		for (const Creature* creature : boost::adaptors::reverse(*creatures)) {
 			if (!player->canSeeCreature(creature)) {
 				continue;
