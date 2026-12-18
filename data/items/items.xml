@@ -2344,7 +2344,6 @@
 		<attribute key="replacemagicfields" value="true"/>
 	</item>
 	<item id="1492" article="a" name="fire">
-		<attribute key="replaceable" value="false"/>
 		<attribute key="type" value="magicfield" />
 		<attribute key="effect" value="fire"/>
 		<attribute key="field" value="fire">
@@ -2353,7 +2352,6 @@
 		</attribute>
 	</item>
 	<item id="1493" article="a" name="fire">
-		<attribute key="replaceable" value="false"/>
 		<attribute key="type" value="magicfield" />
 		<attribute key="effect" value="fire"/>
 		<attribute key="field" value="fire">
@@ -2362,11 +2360,9 @@
 		</attribute>
 	</item>
 	<item id="1494" article="a" name="fire">
-		<attribute key="replaceable" value="false"/>
 		<attribute key="type" value="magicfield" />
 	</item>
 	<item id="1495" article="an" name="energy field">
-		<attribute key="replaceable" value="false"/>
 		<attribute key="type" value="magicfield" />
 		<attribute key="effect" value="energy"/>
 		<attribute key="field" value="energy">
@@ -2375,7 +2371,6 @@
 		</attribute>
 	</item>
 	<item id="1496" name="poison gas">
-		<attribute key="replaceable" value="false"/>
 		<attribute key="type" value="magicfield" />
 		<attribute key="effect" value="greenbubble" />
 		<attribute key="field" value="poison">
@@ -2439,7 +2434,6 @@
 	</item>
 	<item id="1505" name="smoke">
 		<attribute key="type" value="magicfield" />
-		<attribute key="replaceable" value="0"/>
 	</item>
 	<item id="1506" article="a" name="searing fire">
 		<attribute key="decayto" value="1507"/>

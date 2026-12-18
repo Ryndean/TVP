@@ -1034,30 +1034,28 @@ void Tile::addThing(int32_t, Thing* thing)
 			onAddTileItem(item);
 		} else {
 			if (itemType.isMagicField() || itemType.replaceMagicFields) {
-				// remove old field item if exists
+				// As in 7.7, a new field replaces every field on the tile, permanent map fields included
+				// (refresh tiles get those back at the next refresh). The new field goes on top of, and
+				// leaves in place, fields marked replaceable="false" (the searing fire loop, which 7.7 did
+				// not count as a field) and, under a monster corpse that is a field, permanent fields.
 				if (items) {
+					std::vector<MagicField*> oldFields;
 					for (ItemVector::const_iterator it = items->getBeginDownItem(), end = items->getEndDownItem();
 					     it != end; ++it) {
 						MagicField* oldField = (*it)->getMagicField();
-						if (oldField) {
-							if (!oldField->canDecay() && !oldField->getDamage() ||
-							    item->specialCorpseDrop && !oldField->canDecay()) {
-								// Case for small fire field, new fields should go on top
-								continue;
-							} else if (oldField->canDecay() && oldField->isReplaceable()) {
-								// replace decaying & replacable magic fields
-								removeThing(oldField, 1);
-								oldField->setParent(nullptr);
-								g_game.ReleaseItem(oldField);
-								postRemoveNotification(oldField, nullptr, 0);
-								break;
-							} else if (!oldField->isReplaceable()) {
-								// This magic field cannot be replaced.
-								item->setParent(nullptr);
-								g_game.ReleaseItem(item);
-								return;
-							}
+						if (!oldField || !oldField->isReplaceable() ||
+						    item->specialCorpseDrop && !oldField->canDecay()) {
+							continue;
 						}
+
+						oldFields.push_back(oldField);
+					}
+
+					for (MagicField* oldField : oldFields) {
+						removeThing(oldField, 1);
+						oldField->setParent(nullptr);
+						g_game.ReleaseItem(oldField);
+						postRemoveNotification(oldField, nullptr, 0);
 					}
 				}
 			}
