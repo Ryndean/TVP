@@ -625,7 +625,9 @@ bool Spell::playerRuneSpellCheck(Player* player, const Position& toPos)
 		}
 	}
 
-	if (aggressive && needTarget && bottomVisibleCreature && player->hasSecureMode()) {
+	// 7.7 ignores secure mode on PvP-enforced worlds
+	if (aggressive && needTarget && bottomVisibleCreature && player->hasSecureMode() &&
+	    g_game.getWorldType() != WORLD_TYPE_PVP_ENFORCED) {
 		const Player* targetPlayer = bottomVisibleCreature->getPlayer();
 		if (targetPlayer && targetPlayer != player && player->getSkullClient(targetPlayer) == SKULL_NONE &&
 		    !Combat::isInPvpZone(player, targetPlayer)) {

@@ -2974,9 +2974,11 @@ bool Player::setAttackedCreature(Creature* creature)
 bool Player::isSecureModeBlocking(const Creature* target) const
 {
 	const Player* targetPlayer = target->getPlayer();
-	return targetPlayer && secureMode && !Combat::isInPvpZone(this, targetPlayer) &&
-	       getSkullClient(targetPlayer) == SKULL_NONE && targetPlayer->formerLogoutTime < OTSYS_TIME() &&
-	       targetPlayer->formerPartyTime < OTSYS_TIME();
+
+	// 7.7 ignores secure mode on PvP-enforced worlds
+	return targetPlayer && secureMode && g_game.getWorldType() != WORLD_TYPE_PVP_ENFORCED &&
+	       !Combat::isInPvpZone(this, targetPlayer) && getSkullClient(targetPlayer) == SKULL_NONE &&
+	       targetPlayer->formerLogoutTime < OTSYS_TIME() && targetPlayer->formerPartyTime < OTSYS_TIME();
 }
 
 // Removal is carried out up to a second later (Game::processRemovedCreatures); a fight block that arrives in between

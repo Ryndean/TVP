@@ -227,8 +227,9 @@ ReturnValue Combat::canTargetCreature(Player* attacker, Creature* target)
 			return RETURNVALUE_YOUMAYNOTATTACKTHISPLAYER;
 		}
 
-		if (attacker->hasSecureMode() && !Combat::isInPvpZone(attacker, target) &&
-		    attacker->getSkullClient(target->getPlayer()) == SKULL_NONE &&
+		if (attacker->hasSecureMode() &&
+		    g_game.getWorldType() != WORLD_TYPE_PVP_ENFORCED && // 7.7 ignores secure mode there
+		    !Combat::isInPvpZone(attacker, target) && attacker->getSkullClient(target->getPlayer()) == SKULL_NONE &&
 		    (targetPlayer->formerLogoutTime < OTSYS_TIME() && targetPlayer->formerPartyTime < OTSYS_TIME())) {
 			return RETURNVALUE_TURNSECUREMODETOATTACKUNMARKEDPLAYERS;
 		}
