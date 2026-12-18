@@ -4,6 +4,7 @@
 #include "otpch.h"
 
 #include "creature.h"
+#include "combat.h"
 #include "game.h"
 #include "monster.h"
 #include "configmanager.h"
@@ -117,6 +118,7 @@ void Creature::onAttacking()
 	if (!Position::areInRange<1, 1>(attackedCreature->getPosition(), getPosition())) {
 		if (Player* player = getPlayer()) {
 			if (player->chaseMode) {
+				refreshFightOnSwing();
 				if (player->targetClearRound != 0 && std::time(nullptr) >= player->targetClearRound) {
 					player->setAttackedCreature(nullptr);
 					player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
@@ -131,6 +133,7 @@ void Creature::onAttacking()
 				// Without it, a monster whose steps keep failing takes a new turn (and rolls its spells and
 				// voices again) every 100 ms
 				monster->delayAttack(200);
+				refreshFightOnSwing();
 				return;
 			}
 		}
@@ -153,6 +156,30 @@ void Creature::onAttacking()
 		attackedCreature->onAttacked();
 		doAttacking(); // melee and distance weapon attacks only
 	}
+}
+
+// 7.7 renews both sides' fight block on every attack attempt, also one that is out of reach. Without it a player
+// could log out with the attacker at their heels.
+void Creature::refreshFightOnSwing()
+{
+	if (attackedCreature->getPosition().z != getPosition().z || getZone() == ZONE_PROTECTION ||
+	    attackedCreature->getZone() == ZONE_PROTECTION) {
+		return;
+	}
+
+	if (Player* player = getPlayer()) {
+		if (Combat::canDoCombat(player, attackedCreature) != RETURNVALUE_NOERROR ||
+		    player->isSecureModeBlocking(attackedCreature)) {
+			return;
+		}
+		player->onAttackedCreature(attackedCreature, true);
+	} else if (const Monster* monster = getMonster()) {
+		if (!monster->isHostile() && !monster->isSummon()) {
+			return;
+		}
+	}
+
+	attackedCreature->onAttacked();
 }
 
 void Creature::onIdleStatus()

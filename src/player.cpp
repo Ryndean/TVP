@@ -2971,6 +2971,14 @@ bool Player::setAttackedCreature(Creature* creature)
 	return true;
 }
 
+bool Player::isSecureModeBlocking(const Creature* target) const
+{
+	const Player* targetPlayer = target->getPlayer();
+	return targetPlayer && secureMode && !Combat::isInPvpZone(this, targetPlayer) &&
+	       getSkullClient(targetPlayer) == SKULL_NONE && targetPlayer->formerLogoutTime < OTSYS_TIME() &&
+	       targetPlayer->formerPartyTime < OTSYS_TIME();
+}
+
 // Removal is carried out up to a second later (Game::processRemovedCreatures); a fight block that arrives in between
 // cancels it, so a hit landing in that second keeps the player in the game
 void Player::queueRemoval(bool forced)
@@ -3001,16 +3009,11 @@ void Player::doAttacking()
 		earliestAttackTime = OTSYS_TIME();
 	}
 
-	if (Player* targetPlayer = attackedCreature->getPlayer()) {
-		if (!Combat::isInPvpZone(this, targetPlayer)) {
-			if (secureMode && getSkullClient(targetPlayer) == SKULL_NONE &&
-			    targetPlayer->formerLogoutTime < OTSYS_TIME() && targetPlayer->formerPartyTime < OTSYS_TIME()) {
-				setAttackedCreature(nullptr);
-				sendCancelTarget();
-				sendCancelMessage(RETURNVALUE_TURNSECUREMODETOATTACKUNMARKEDPLAYERS);
-				return;
-			}
-		}
+	if (isSecureModeBlocking(attackedCreature)) {
+		setAttackedCreature(nullptr);
+		sendCancelTarget();
+		sendCancelMessage(RETURNVALUE_TURNSECUREMODETOATTACKUNMARKEDPLAYERS);
+		return;
 	}
 
 	if (OTSYS_TIME() < earliestAttackTime) {

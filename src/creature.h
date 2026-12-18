@@ -264,6 +264,7 @@ public:
 	}
 	virtual void onThink(uint32_t interval);
 	void onAttacking();
+	void refreshFightOnSwing();
 
 	virtual void onUpdateTileItem(const Tile*, const Position&, const Item*, const ItemType&, const Item*,
 	                              const ItemType&)
