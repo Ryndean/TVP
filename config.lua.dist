@@ -89,6 +89,8 @@ killsMonthRedSkull = 10
 killsDayBanishment = 6
 killsWeekBanishment = 10
 killsMonthBanishment = 20
+-- whiteSkullTime (seconds) is also the fight and protection zone block after killing a player, on every
+-- world type. Real 7.7: 15 * 60
 whiteSkullTime = 15 * 60
 experienceByKillingPlayers = false
 pvpExpFormula = 10

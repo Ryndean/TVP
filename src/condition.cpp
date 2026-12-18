@@ -253,6 +253,11 @@ void ConditionGeneric::endCondition(Creature*)
 
 void ConditionGeneric::addCondition(Creature*, const Condition* condition)
 {
+	// a fight block is only ever extended, as in 7.7: the next hit must not cut the longer block after a kill short
+	if (conditionType == CONDITION_INFIGHT && getEndTime() > OTSYS_TIME() + condition->getTicks()) {
+		return;
+	}
+
 	if (updateCondition(condition)) {
 		setTicks(condition->getTicks());
 	}
