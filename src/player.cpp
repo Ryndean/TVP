@@ -1352,7 +1352,13 @@ void Player::onThink(uint32_t interval)
 		idleTime += interval;
 		const int32_t kickAfterMinutes = g_config.getNumber(ConfigManager::KICK_AFTER_MINUTES);
 		if (idleTime > (kickAfterMinutes * 60000) + 60000) {
-			kickPlayer(true);
+			// as in 7.7, an idle player in a fight only loses the connection: the character stays until the fight
+			// block ends, like any closed client (60 s at most without a protection zone block)
+			if (hasCondition(CONDITION_INFIGHT)) {
+				disconnect();
+			} else {
+				kickPlayer(true);
+			}
 		} else if (client && idleTime == 60000 * kickAfterMinutes) {
 			client->sendTextMessage(TextMessage(
 			    MESSAGE_STATUS_WARNING,
