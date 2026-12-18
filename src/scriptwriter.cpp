@@ -25,14 +25,15 @@ bool ScriptWriter::open(const std::string& filename, bool append)
 	return true;
 }
 
-void ScriptWriter::close()
+bool ScriptWriter::close()
 {
 	if (!file.is_open()) {
-		return;
+		return false;
 	}
 
 	file.write(buffer.str().c_str(), buffer.str().size());
 	file.close();
+	return !file.fail();
 }
 
 void ScriptWriter::writePosition(const Position& pos)

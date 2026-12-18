@@ -96,3 +96,9 @@ inline constexpr auto to_underlying(auto e) noexcept { return static_cast<std::u
 #endif
 
 } // namespace tvp
+
+// Replaces a save file without ever leaving it half written: the data goes to "<path>.tmp" first and is
+// renamed over the real file only once it is complete (rename is atomic on the same filesystem). Writing
+// straight into the file truncated it first, so a crash or kill during the save (e.g. Docker's stop timeout
+// running out) destroyed the previous save as well.
+bool replaceFileAtomically(const std::string& path, const std::string& tempPath);

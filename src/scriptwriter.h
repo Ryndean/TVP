@@ -27,7 +27,7 @@ public:
 	/// <summary>
 	/// Closes the file stream.
 	/// </summary>
-	void close();
+	bool close(); // false if writing the file failed
 
 	void writePosition(const Position& pos);
 	void writeNumber(int64_t number);

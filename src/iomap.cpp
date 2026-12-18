@@ -380,15 +380,8 @@ bool IOMap::saveMapData()
 
 	int64_t start = OTSYS_TIME();
 
-	std::ostringstream ss;
-	ss << "gamedata/map.tvpm";
-
-	std::ofstream file;
-	file.open(ss.str(), std::ios::out | std::ios::binary | std::ios::trunc);
-	if (!file.is_open()) {
-		std::cout << "> ERROR: Cannot open " << ss.str() << " for saving." << std::endl;
-		return false;
-	}
+	const std::string fileName = "gamedata/map.tvpm";
+	const std::string tempFileName = fileName + ".tmp";
 
 	PropWriteStream f;
 
@@ -470,8 +463,25 @@ bool IOMap::saveMapData()
 
 	size_t size;
 	const char* data = f.getStream(size);
+
+	// Write the finished data to a temporary file and only then swap it in (see replaceFileAtomically)
+	std::ofstream file(tempFileName, std::ios::out | std::ios::binary | std::ios::trunc);
+	if (!file.is_open()) {
+		std::cout << "> ERROR: Cannot open " << tempFileName << " for saving." << std::endl;
+		return false;
+	}
+
 	file.write(data, size);
 	file.close();
+	if (file.fail()) {
+		std::cout << "> ERROR: Failed to write " << tempFileName << ", " << fileName << " was left unchanged."
+		          << std::endl;
+		return false;
+	}
+
+	if (!replaceFileAtomically(fileName, tempFileName)) {
+		return false;
+	}
 
 	std::cout << "> Saved map data in: " << (OTSYS_TIME() - start) / (1000.) << " s" << std::endl;
 	return true;
@@ -600,12 +610,13 @@ bool IOMap::saveHouseDatabaseInformation()
 
 bool IOMap::saveHouseTVPFormat(const House* house)
 {
-	std::ostringstream ss;
-	ss << "gamedata/houses/" << house->getId() << ".tvph";
+	const std::string fileName = fmt::format("gamedata/houses/{:d}.tvph", house->getId());
+	const std::string tempFileName = fileName + ".tmp";
 
+	// Written to a temporary file first, then swapped in (see replaceFileAtomically)
 	ScriptWriter script;
-	if (!script.open(ss.str())) {
-		std::cout << "> ERROR: Cannot open " << ss.str() << " for saving." << std::endl;
+	if (!script.open(tempFileName)) {
+		std::cout << "> ERROR: Cannot open " << tempFileName << " for saving." << std::endl;
 		return false;
 	}
 
