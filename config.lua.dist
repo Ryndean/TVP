@@ -95,6 +95,11 @@ whiteSkullTime = 15 * 60
 experienceByKillingPlayers = false
 pvpExpFormula = 10
 -- pvp-enforced worlds only:
+-- pvpEnforcedExpPercent: -1 = killers share the experience the victim loses (up to 110% of the victim's level,
+-- see pvpExpFormula). 0 or more = as in real 7.7: this percent of the victim's TOTAL experience is shared by
+-- damage, paid less the closer the killer is to 110% of the victim's level, also with
+-- experienceByKillingPlayers = false. Real 7.7: 5
+pvpEnforcedExpPercent = -1
 -- classicPvpEnforcedExhaust: true = attack spells and runes exhaust for 1 second instead of 2, as in real 7.7
 -- (also against monsters)
 classicPvpEnforcedExhaust = false

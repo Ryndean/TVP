@@ -276,6 +276,7 @@ bool ConfigManager::load()
 	integer[RED_SKULL_DURATION] = getGlobalNumber(L, "redSkullDuration", 30 * 24 * 60 * 60);
 	integer[WHITE_SKULL_TIME] = getGlobalNumber(L, "whiteSkullTime", 15 * 60);
 	integer[PVP_EXP_FORMULA] = getGlobalNumber(L, "pvpExpFormula", 10);
+	integer[PVP_ENFORCED_EXP_PERCENT] = getGlobalNumber(L, "pvpEnforcedExpPercent", -1);
 	integer[YELL_MINIMUM_LEVEL] = getGlobalNumber(L, "yellMinimumLevel", 2);
 	integer[VIP_FREE_LIMIT] = getGlobalNumber(L, "vipFreeLimit", 20);
 	integer[VIP_PREMIUM_LIMIT] = getGlobalNumber(L, "vipPremiumLimit", 100);

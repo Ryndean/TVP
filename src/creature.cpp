@@ -379,6 +379,12 @@ void Creature::distributeExperiencePoints()
 		return;
 	}
 
+	// PvP-enforced: with pvpEnforcedExpPercent set, players are rewarded as in 7.7 instead of sharing what the victim
+	// loses
+	const int32_t enforcedPercent = g_game.getWorldType() == WORLD_TYPE_PVP_ENFORCED
+	                                    ? g_config.getNumber(ConfigManager::PVP_ENFORCED_EXP_PERCENT)
+	                                    : -1;
+
 	std::map<Party*, uint64_t> sharedExperience;
 
 	for (auto& it : damageMap) {
@@ -395,7 +401,21 @@ void Creature::distributeExperiencePoints()
 		int64_t gainedExperience = cb.total * experience / totalCombatDamageReceived;
 
 		if (const Player* attackerPlayer = creature->getPlayer()) {
-			if (thisPlayer) {
+			if (thisPlayer && enforcedPercent >= 0) {
+				// 7.7: this percent of the victim's total experience is shared by damage; the closer the killer's level
+				// is to 110% of the victim's, the less of the share is paid, and nothing from there on
+				const int64_t maxLevel = thisPlayer->getLevel() * 11 / 10;
+				const int64_t attackerLevel = attackerPlayer->getLevel();
+				const bool sameParty =
+				    attackerPlayer->getParty() && thisPlayer->getParty() == attackerPlayer->getParty();
+
+				gainedExperience = 0;
+				if (attackerPlayer != thisPlayer && skillLoss && attackerLevel < maxLevel && !sameParty) {
+					const int64_t pool = thisPlayer->getExperience() * enforcedPercent / 100;
+					gainedExperience = cb.total * pool / totalCombatDamageReceived * (maxLevel - attackerLevel) /
+					                   thisPlayer->getLevel();
+				}
+			} else if (thisPlayer) {
 				const int32_t formula =
 				    thisPlayer->getLevel() +
 				    ((thisPlayer->getLevel() * g_config.getNumber(ConfigManager::PVP_EXP_FORMULA)) / 100);
