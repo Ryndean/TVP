@@ -13,6 +13,8 @@
 extern ConfigManager g_config;
 extern Game g_game;
 
+Player* Mailbox::sender = nullptr;
+
 ReturnValue Mailbox::queryAdd(int32_t, const Thing& thing, uint32_t, uint32_t, Creature*) const
 {
 	const Item* item = thing.getItem();
@@ -157,6 +159,12 @@ bool Mailbox::sendItem(Item* item) const
 			                            nullptr, FLAG_NOLIMIT) == RETURNVALUE_NOERROR) {
 				g_game.transformItem(item, item->getID() + 1);
 				IOLoginData::savePlayer(&tmpPlayer);
+
+				// the receiver's file now has the parcel, so save the sender too: otherwise a crash before the sender's
+				// next save would leave the item with both
+				if (sender && !sender->isRemoved()) {
+					IOLoginData::savePlayer(sender);
+				}
 				return true;
 			}
 		}

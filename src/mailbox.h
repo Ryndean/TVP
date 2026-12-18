@@ -7,6 +7,8 @@
 #include "cylinder.h"
 #include "const.h"
 
+class Player;
+
 class Mailbox final : public Item, public Cylinder
 {
 public:
@@ -42,4 +44,9 @@ private:
 	bool sendItem(Item* item) const;
 
 	static bool canSend(const Item* item);
+
+public:
+	// the player putting an item into a mailbox right now (set by Game::internalMoveItem), so a parcel delivered
+	// to an offline player can save the sender together with the receiver
+	static Player* sender;
 };

@@ -10,6 +10,7 @@
 #include "game.h"
 #include "configmanager.h"
 #include "bed.h"
+#include "iomap.h"
 
 #include <fmt/format.h>
 
@@ -42,12 +43,24 @@ void House::setOwner(uint32_t guid, bool updateDatabase /* = true*/, Player* pla
 	isLoaded = true;
 
 	// send items to depot
+	const uint32_t previousOwner = owner;
+	bool movedToDepot = false;
 	if (guid == 0 || g_config.getBoolean(ConfigManager::HOUSE_TRANSFEROWNERSHIP_TRANSFERITEMS)) {
 		if (player) {
-			transferToDepot(player);
+			movedToDepot = transferToDepot(player);
 		} else {
-			transferToDepot();
+			movedToDepot = transferToDepot();
 		}
+	}
+
+	// The items are now in the previous owner's depot, so write the house and that owner together. Otherwise a
+	// crash before the next server save would bring the items back into the house while the depot has them too
+	// (an offline owner is saved by transferToDepot() or the caller; an online one only at logout).
+	if (movedToDepot) {
+		if (Player* onlineOwner = g_game.getPlayerByGUID(previousOwner)) {
+			IOLoginData::savePlayer(onlineOwner);
+		}
+		IOMap::saveHouseTVPFormat(this);
 	}
 
 	for (Tile* tile : houseTiles) {

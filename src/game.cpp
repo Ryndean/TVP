@@ -13,6 +13,7 @@
 #include "databasetasks.h"
 #include "events.h"
 #include "game.h"
+#include "mailbox.h"
 #include "globalevent.h"
 #include "iologindata.h"
 #include "items.h"
@@ -1246,6 +1247,14 @@ ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder,
 			break;
 		}
 	}
+
+	// Tell the mailbox who is mailing (see Mailbox::sender); the previous value comes back when this move ends
+	struct MailSenderScope
+	{
+		Player* previous;
+		explicit MailSenderScope(Player* sender) : previous(Mailbox::sender) { Mailbox::sender = sender; }
+		~MailSenderScope() { Mailbox::sender = previous; }
+	} mailSenderScope(toCylinder->getItem() && toCylinder->getItem()->getMailbox() ? actorPlayer : nullptr);
 
 	// destination is the same as the source?
 	if (item == toItem) {

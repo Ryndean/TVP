@@ -645,8 +645,11 @@ bool IOLoginData::savePlayer(Player* player)
 		std::cout << "> ERROR - [IOLoginData::savePlayer]: Cannot create " << foldername << "." << std::endl;
 	}
 
+	// written to a temporary file and only then swapped in (see replaceFileAtomically): writing straight into the
+	// file truncated it first, so a crash during the write left the character half saved
+	const std::string tempFilename = filename + ".tmp";
 	ScriptWriter script;
-	if (!script.open(filename)) {
+	if (!script.open(tempFilename)) {
 		return false;
 	}
 
@@ -803,7 +806,11 @@ bool IOLoginData::savePlayer(Player* player)
 		script.writeText("})");
 		script.writeLine();
 	}
-	script.close();
+	if (!script.close() || !replaceFileAtomically(filename, tempFilename)) {
+		std::cout << "> ERROR - [IOLoginData::savePlayer]: Failed to write " << tempFilename << ", " << filename
+		          << " was left unchanged." << std::endl;
+		return false;
+	}
 
 	// Last step, update SQL specific data, this has to come last in case the SQL server is down
 	Database& db = Database::getInstance();
