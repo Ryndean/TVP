@@ -229,8 +229,8 @@ void Container::onRemoveContainerItem(uint32_t index, Item* item)
 	// send change to client
 	for (Creature* spectator : spectators) {
 		if (size() >= capacity()) {
-			Player* player = spectator->getPlayer();
-			spectator->getPlayer()->sendContainer(player->getContainerID(this), this, hasParent());
+			// only to players who have it open: anyone else would get window number 255, which crashes the client
+			spectator->getPlayer()->onSendContainer(this);
 		} else {
 			spectator->getPlayer()->sendRemoveContainerItem(this, index);
 		}
